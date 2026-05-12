@@ -1,0 +1,44 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductType {
+  COUPON
+}
+
+enum ValueType {
+  STRING
+  IMAGE
+}
+
+model Product {
+  id            String      @id @default(uuid())
+  name          String
+  description   String
+  type          ProductType @default(COUPON)
+  imageUrl      String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  // קשר 1 ל-1 לקופון (הרחבה של המוצר)
+  coupon        Coupon?
+}
+
+model Coupon {
+  id               String    @id @default(uuid())
+  productId        String    @unique
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  costPrice        Decimal
+  marginPercentage Decimal
+  valueType        ValueType
+  value            String    // הערך הסודי (ברקוד/לינק)
+  isSold           Boolean   @default(false)
+}
